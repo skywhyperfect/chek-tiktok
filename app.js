@@ -1,7 +1,31 @@
 (function () {
   const $ = (id) => document.getElementById(id);
-  const SITE = location.host || 'tiktok-chek.vercel.app';
+  const SITE = location.host || 'chek-tiktok.vercel.app';
   let S = null;
+
+  // ───── батл: в ссылке только итоговые цифры, без архива ─────
+  const b64e = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const b64d = (t) => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/')))));
+  function readChallenge() {
+    const m = /[#&]b=([\w-]+)/.exec(location.hash);
+    if (!m) return null;
+    try {
+      const o = b64d(m[1]);
+      const num = (x) => (Number.isFinite(+x) && +x >= 0 ? Math.round(+x) : 0);
+      const n = String(o.n || '').replace(/[^\w.]/g, '').slice(0, 24);
+      return { n: n || 'друг', y: String(o.y || '').replace(/\D/g, '').slice(0, 4), v: num(o.v), h: num(o.h), l: num(o.l), ni: num(o.ni), dc: num(o.dc) };
+    } catch (_) { return null; }
+  }
+  const CH = readChallenge();
+  const mine = (s) => ({ n: s.username || 'ты', y: s.period || '', v: s.views, h: s.hours, l: s.likes, ni: s.nights, dc: s.topDayCount });
+  const challengeUrl = (s) => `${location.origin}${location.pathname}#b=${b64e(mine(s))}`;
+  const BATTLE_ROWS = [['h', 'Часов в ленте'], ['v', 'Видео'], ['l', 'Лайков'], ['ni', 'Ночей после 00:00'], ['dc', 'Рекорд за день']];
+  function battleVerdict(me, op) {
+    const a = me.h || 0, b = op.h || 0;
+    if (Math.max(a, b) === 0 || Math.abs(a - b) <= Math.max(a, b) * 0.05) return 'Ничья. Вы одинаково потеряны 🤝';
+    const k = (Math.max(a, b) / Math.max(1, Math.min(a, b))).toFixed(1).replace('.', ',').replace(',0', '');
+    return a > b ? `Ты залипаешь в ${k} раза больше, чем @${op.n} 💀` : `@${op.n} залипает в ${k} раза больше. Ты держишься 💪`;
+  }
 
   const fmt = (n) => n.toLocaleString('ru-RU').replace(/ /g, ' ');
   const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -151,6 +175,14 @@
     out.push({ bg: '#120f3a', html: `<div class="big-emoji">${s.topHour < 5 ? '🦉' : s.topHour < 12 ? '☀️' : s.topHour < 18 ? '📱' : '🌙'}</div><div class="kicker">Чаще всего ты залипал в</div><div class="num word">${String(s.topHour).padStart(2, '0')}:00</div><p class="punch">${s.nights ? `<b>${fmt(s.nights)}</b> ${plural(s.nights, 'ночь', 'ночи', 'ночей')} ты листал ленту после полуночи.` : 'Ни одной ночи после полуночи. Уважаем.'}</p>` });
     if (s.likes) out.push({ bg: '#ff7a1a', html: `<div class="kicker">Ты поставил</div><div class="num" data-to="${s.likes}">0</div><div class="unit">${plural(s.likes, 'лайк', 'лайка', 'лайков')}</div><p class="punch">Лайкал каждое <b>${Math.max(1, Math.round(s.views / s.likes))}-е</b> видео.${s.shares ? ` И скинул друзьям <b>${fmt(s.shares)}</b>.` : ''}</p>` });
     if (s.searches) out.push({ bg: '#7b2cff', html: `<div class="kicker">Ты искал</div><div class="num" data-to="${s.searches}">0</div><div class="unit">${plural(s.searches, 'раз', 'раза', 'раз')}</div>${s.topSearches[0] ? `<p class="punch">Твой топ-запрос:<br><span class="spoiler" data-spoiler><span>${esc(s.topSearches[0])}</span></span><br><small>нажми, чтобы увидеть. В чек он не попадёт.</small></p>` : ''}` });
+    if (CH) {
+      const me = mine(s);
+      const rows = BATTLE_ROWS.map(([k, label]) => {
+        const a = me[k] || 0, b = CH[k] || 0;
+        return `<div class="b-row"><span class="${a > b ? 'win' : ''}">${fmt(a)}</span><em>${label}</em><span class="${b > a ? 'win' : ''}">${fmt(b)}</span></div>`;
+      }).join('');
+      out.push({ bg: '#ff3d7f', html: `<div class="kicker">Батл ⚔️</div><div class="b-head"><b>${esc(me.n === 'ты' ? 'ты' : '@' + me.n)}</b><b>@${esc(CH.n)}</b></div>${rows}<p class="punch"><b>${esc(battleVerdict(me, CH))}</b></p>` });
+    }
     out.push({ bg: '#18181a', html: `<div class="kicker">Диагноз</div><div class="num word">${esc(verdict(s).replace('Диагноз: ', ''))}</div><p class="punch">Дальше твой чек. Покажи его друзьям и узнай, кто залипает сильнее.</p><button class="btn primary cta" data-receipt>Смотреть чек</button>` });
     return out;
   }
@@ -188,6 +220,8 @@
     $('story').hidden = true; $('result').hidden = false;
     window.scrollTo(0, 0);
     renderDOM(lines(S, $('showSearch').checked));
+    $('battleBox').hidden = !CH;
+    if (CH) $('battleVerdict').textContent = battleVerdict(mine(S), CH);
   }
   $('skip').addEventListener('click', (e) => { e.stopPropagation(); openReceipt(); });
   $('replay').addEventListener('click', () => startStory(S));
@@ -275,5 +309,53 @@
     } else download(b);
   });
 
-  window.__chek = { lines, renderPNG, handle, go };
+  async function battlePNG() {
+    await document.fonts.ready;
+    const me = mine(S), W = 1080, H = 1920, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#ff3d7f'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '800 120px Unbounded, sans-serif'; g.fillText('БАТЛ ⚔️', W / 2, 260);
+    g.font = '600 40px Unbounded, sans-serif'; g.fillText('кто больше залипает в TikTok', W / 2, 370);
+    const nameA = me.n === 'ты' ? 'ты' : '@' + me.n, nameB = '@' + CH.n;
+    const fitFont = (t, w, size) => { let z = size; do { g.font = `800 ${z}px Unbounded, sans-serif`; z -= 2; } while (g.measureText(t).width > w && z > 20); };
+    fitFont(nameA, 420, 56); g.fillText(nameA, 280, 520);
+    fitFont(nameB, 420, 56); g.fillText(nameB, 800, 520);
+    let y = 650;
+    for (const [k, label] of BATTLE_ROWS) {
+      const a = me[k] || 0, b = CH[k] || 0;
+      g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(60, y - 90, W - 120, 180);
+      g.font = '400 34px "JetBrains Mono", monospace'; g.fillStyle = '#fff'; g.fillText(label, W / 2, y - 50);
+      for (const [v, x, win] of [[a, 280, a > b], [b, 800, b > a]]) {
+        g.font = `800 ${win ? 84 : 64}px Unbounded, sans-serif`; g.fillStyle = win ? '#fff35c' : 'rgba(255,255,255,.75)';
+        g.fillText(fmt(v), x, y + 25);
+      }
+      y += 192;
+    }
+    g.fillStyle = '#18181a'; g.fillRect(60, y - 40, W - 120, 200);
+    g.fillStyle = '#fff'; fitFont(battleVerdict(me, CH), W - 200, 46); g.fillText(battleVerdict(me, CH), W / 2, y + 60);
+    g.font = '400 36px "JetBrains Mono", monospace'; g.fillText(`Устрой свой батл: ${SITE}`, W / 2, H - 70);
+    return new Promise((res) => c.toBlob(res, 'image/png'));
+  }
+  async function shareFile(b, name, text) {
+    const f = new File([b], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text }); } catch (_) {} }
+    else download(b);
+  }
+  $('shareBattle').addEventListener('click', async () => shareFile(await battlePNG(), 'batl-tiktok.png', `Батл в TikTok: ${battleVerdict(mine(S), CH)}`));
+  $('challenge').addEventListener('click', async () => {
+    const url = challengeUrl(S);
+    const text = `Я отдал TikTok ${fmt(S.hours)} ч. Слабо больше? Батл:`;
+    if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); $('challenge').textContent = 'Ссылка скопирована ✓'; setTimeout(() => ($('challenge').textContent = 'Вызвать друга на батл ⚔️'), 2500); }
+    catch (_) { prompt('Скопируй ссылку и отправь другу:', url); }
+  });
+
+  if (CH) {
+    $('challengeBanner').hidden = false;
+    $('challengeText').textContent = `@${CH.n} отдал TikTok ${fmt(CH.h)} ч${CH.y ? ` за ${CH.y}` : ''}. Загрузи свой архив и узнай, кто залипает больше.`;
+  }
+
+  window.__chek = { lines, renderPNG, handle, go, battlePNG, challengeUrl: () => challengeUrl(S) };
 })();

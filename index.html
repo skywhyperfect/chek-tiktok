@@ -16,6 +16,10 @@
 </head>
 <body>
 <main id="home" class="screen">
+  <div class="challenge" id="challengeBanner" hidden>
+    <div class="ch-title">Тебя вызвали на батл ⚔️</div>
+    <p id="challengeText"></p>
+  </div>
   <header class="hero">
     <h1>Сколько жизни ты отдал TikTok?</h1>
     <p class="lead">Загрузи свой архив из TikTok и получи чек: сколько видео посмотрел, сколько часов это заняло и во сколько ты залипаешь.</p>
@@ -63,12 +67,18 @@
 </div>
 
 <main id="result" class="screen" hidden>
+  <div class="battle-box" id="battleBox" hidden>
+    <div class="ch-title">Батл ⚔️</div>
+    <p id="battleVerdict"></p>
+    <button class="btn primary" id="shareBattle">Поделиться батлом</button>
+  </div>
   <div class="printer big">
     <div class="slot"></div>
     <div class="paper" id="receipt"></div>
   </div>
   <div class="actions">
     <button class="btn primary" id="share">Поделиться чеком</button>
+    <button class="btn" id="challenge">Вызвать друга на батл ⚔️</button>
     <button class="btn" id="save">Скачать картинку</button>
     <label class="toggle"><input type="checkbox" id="showSearch"> Показать мои поиски в чеке</label>
     <button class="btn" id="replay">Смотреть карточки заново</button>

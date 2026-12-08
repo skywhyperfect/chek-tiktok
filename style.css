@@ -156,3 +156,16 @@ b { font-weight: 700; }
 .tap-hint { position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: 13px; opacity: .7; }
 @media (prefers-reduced-motion: reduce) { .bars i.now b { animation: none; width: 100%; } }
 .slide .num.long { font-size: clamp(60px, 19vw, 120px); white-space: nowrap; }
+
+/* ───── батл ───── */
+.challenge, .battle-box { background: #ff3d7f; border-radius: 20px; padding: 18px 20px; margin-bottom: 26px; box-shadow: 0 8px 0 #b81f55; }
+.battle-box { margin: 0 0 30px; display: grid; gap: 10px; }
+.ch-title { font: 800 22px/1.15 var(--display); }
+.challenge p, .battle-box p { margin-top: 6px; font-size: 16px; }
+.b-head { display: flex; justify-content: space-between; margin: 18px 0 6px; font: 800 18px/1.2 var(--display); }
+.b-head b { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 10px; padding: 10px 0; border-top: 2px solid rgba(255,255,255,.25); }
+.b-row em { font-style: normal; font-size: 13px; opacity: .85; text-align: center; }
+.b-row span { font: 800 26px/1 var(--display); opacity: .7; font-variant-numeric: tabular-nums; }
+.b-row span:last-child { text-align: right; }
+.b-row span.win { opacity: 1; color: var(--marker); }
