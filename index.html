@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Чек за TikTok — сколько жизни ты отдал ленте</title>
+<meta name="description" content="Загрузи свой архив TikTok и получи чек: сколько видео посмотрел, сколько часов отдал ленте и во сколько залипаешь. Файл не покидает телефон.">
+<meta property="og:title" content="Чек за TikTok">
+<meta property="og:description" content="Сколько часов жизни ты отдал TikTok? Узнай за минуту.">
+<meta name="theme-color" content="#2b3fff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="home" class="screen">
+  <header class="hero">
+    <h1>Сколько жизни ты отдал TikTok?</h1>
+    <p class="lead">Загрузи свой архив из TikTok и получи чек: сколько видео посмотрел, сколько часов это заняло и во сколько ты залипаешь.</p>
+  </header>
+
+  <div class="printer" aria-hidden="true">
+    <div class="slot"></div>
+    <div class="paper sample">
+      <div class="r-center">ЧЕК ЗА TIKTOK · ПРИМЕР</div>
+      <div class="r-row"><span>Видео посмотрено</span><b>12 480</b></div>
+      <div class="r-row"><span>Лайков</span><b>3 210</b></div>
+      <div class="r-row"><span>Ночных залипаний</span><b>94</b></div>
+      <div class="r-total"><span>ИТОГО</span><b>173 ч</b></div>
+    </div>
+  </div>
+
+  <section class="upload">
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".zip,.json,application/zip,application/json">
+      <span class="drop-title">Загрузить архив</span>
+      <span class="drop-sub">zip или json, распаковывать не нужно</span>
+    </label>
+    <p class="safe">Файл обрабатывается прямо на твоём телефоне и никуда не отправляется.</p>
+    <p class="error" id="error" role="alert" hidden></p>
+  </section>
+
+  <section class="howto">
+    <h2>Где взять архив</h2>
+    <ol>
+      <li>В TikTok открой <b>Профиль → ☰ → Настройки и конфиденциальность → Аккаунт → Скачать данные</b>.</li>
+      <li>Выбери формат <b>JSON</b> и нажми <b>Запросить данные</b>.</li>
+      <li>TikTok готовит архив от пары часов до пары дней. Когда он появится во вкладке <b>Скачать данные</b>, скачай его.</li>
+      <li>Вернись сюда и нажми <b>Загрузить архив</b>.</li>
+    </ol>
+    <p class="hint">Запроси архив прямо сейчас, а чек получишь, когда он будет готов.</p>
+  </section>
+
+  <footer class="foot">Сайт не связан с TikTok. Сделал <a href="https://skywhyperfect.vercel.app">@skywhyperfect</a></footer>
+</main>
+
+<div id="story" class="story" hidden>
+  <div class="bars" id="bars"></div>
+  <button class="close" id="skip" aria-label="Пропустить и открыть чек">Чек</button>
+  <div class="slides" id="slides"></div>
+</div>
+
+<main id="result" class="screen" hidden>
+  <div class="printer big">
+    <div class="slot"></div>
+    <div class="paper" id="receipt"></div>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="share">Поделиться чеком</button>
+    <button class="btn" id="save">Скачать картинку</button>
+    <label class="toggle"><input type="checkbox" id="showSearch"> Показать мои поиски в чеке</label>
+    <button class="btn" id="replay">Смотреть карточки заново</button>
+    <button class="btn ghost" id="again">Загрузить другой архив</button>
+  </div>
+</main>
+
+<script src="vendor/fflate.min.js"></script>
+<script src="parse.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
